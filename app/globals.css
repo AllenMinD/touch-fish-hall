@@ -21,3 +21,6 @@
 .log-nav{padding:8px 14px}.room .seat{overflow-wrap:anywhere}
 @media(max-width:900px){.room-layout{grid-template-columns:1fr}.room-side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:600px){.room-side{grid-template-columns:1fr}.room-layout{gap:14px}.event-feed{max-height:280px}}
+
+.void-notice{position:fixed;right:max(16px,calc((100vw - 1220px)/2));top:14px;z-index:4;display:flex;align-items:center;gap:14px;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;background:#182019;border:1px solid #8cb890;border-left:3px solid var(--accent);box-shadow:3px 4px 0 #000a;font-size:15px;line-height:1.55}
+.void-notice button{padding:2px 8px}.event.void div{color:#f2c588}

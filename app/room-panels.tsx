@@ -4,8 +4,8 @@ import {phrases} from '../lib/quick-chat.mjs';
 type Entry={id:number;hand:number;actor?:string;action:string;result?:string;kind?:string};
 type Rank={name:string;wins:number;mine:boolean};
 
-export function RoomPanels({events,scoreboard,loadOlder}:{
- events:Entry[];scoreboard:Rank[];loadOlder:(before:number)=>Promise<Entry[]>
+export function RoomPanels({events,scoreboard,historyFrom,loadOlder}:{
+ events:Entry[];scoreboard:Rank[];historyFrom:number;loadOlder:(before:number)=>Promise<Entry[]>
 }){
  const [page,setPage]=useState<Entry[]|null>(null);
  const [pending,setPending]=useState(false);
@@ -26,7 +26,7 @@ export function RoomPanels({events,scoreboard,loadOlder}:{
          {e.result&&<p>{e.result}</p>}
        </li>)}
      </ol>
-     {(page||last&&last.id>1)&&<div className="log-nav">{last&&last.id>1&&<button disabled={pending} onClick={older}>更早记录</button>}{page&&<button onClick={()=>setPage(null)}>回到最新</button>}</div>}
+     {(page||last&&last.id>historyFrom)&&<div className="log-nav">{last&&last.id>historyFrom&&<button disabled={pending} onClick={older}>更早记录</button>}{page&&<button onClick={()=>setPage(null)}>回到最新</button>}</div>}
      {error&&<p role="alert">{error}</p>}
    </section>
    <section className="console-panel"><h2>胜场计分板</h2>
@@ -40,4 +40,13 @@ export function QuickChat({busy,send,latest}:{busy:boolean;send:(index:number)=>
  return <section className="quick-chat"><div className="chat-top"><button aria-expanded={open} onClick={()=>setOpen(!open)}>快捷对话 {open?'−':'+'}</button>
  <span aria-live="polite">{latest&&<><b>{latest.actor}</b>　{latest.result}</>}</span></div>
  {open&&<div className="phrase-list">{phrases.map((phrase,i)=><button key={phrase} disabled={busy} onClick={()=>{send(i);setOpen(false)}}>{phrase}</button>)}</div>}</section>
+}
+
+export function VoidNotice({room,notice}:{room:number;notice:{id:number;message:string}}){
+ const storageKey='seenVoid/'+room;
+ const [closed,setClosed]=useState(()=>sessionStorage.getItem(storageKey)===String(notice.id));
+ if(closed)return null;
+ return <aside className="void-notice" role="alert"><strong>{notice.message}</strong>
+   <button aria-label="关闭作废提示" onClick={()=>{sessionStorage.setItem(storageKey,String(notice.id));setClosed(true)}}>×</button>
+ </aside>
 }

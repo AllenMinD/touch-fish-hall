@@ -35,7 +35,13 @@ export async function POST(req:Request){
  if(!Number.isInteger(b.id)||b.id<1||b.id>6)return json({error:'无效的牌桌'},400);
  if(b.type==='history'){
    if(!Number.isSafeInteger(b.before)||b.before<1)return json({error:'记录位置无效'},400);
-   const page=await env.DB!.prepare('SELECT event FROM poker_events WHERE room=? AND sequence<? ORDER BY sequence DESC LIMIT 40').bind(b.id,b.before).all<{event:string}>();
+   const page=await env.DB!.prepare(`SELECT event FROM poker_events
+     WHERE room=? AND sequence<? AND sequence>=(
+       SELECT COALESCE(json_extract(seat.value,'$.historyFrom'),1)
+       FROM poker_tables, json_each(poker_tables.state,'$.seats') AS seat
+       WHERE poker_tables.id=? AND json_extract(seat.value,'$.key')=?
+       AND COALESCE(json_extract(seat.value,'$.left'),0)=0
+     ) ORDER BY sequence DESC LIMIT 40`).bind(b.id,b.before,b.id,key).all<{event:string}>();
    return json(page.results.map(row=>JSON.parse(row.event)));
  }
  return json(await room(b.id,key,b))
