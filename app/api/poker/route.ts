@@ -44,6 +44,7 @@ export async function POST(req:Request){
      ) ORDER BY sequence DESC LIMIT 40`).bind(b.id,b.before,b.id,key).all<{event:string}>();
    return json(page.results.map(row=>JSON.parse(row.event)));
  }
- return json(await room(b.id,key,b))
+ const snapshot=await room(b.id,key,b);
+ return json({...snapshot,serverNow:Date.now()})
  }catch(e){return json({error:e instanceof Error?e.message:'服务器暂时无法连接'},409)}
 }
