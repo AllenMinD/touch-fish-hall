@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {phrases} from '../lib/quick-chat.mjs';
 
 type Entry={id:number;hand:number;actor?:string;action:string;result?:string;kind?:string};
@@ -22,7 +22,7 @@ export function RoomPanels({events,scoreboard,historyFrom,loadOlder}:{
      <ol className="event-feed" tabIndex={0} aria-label="步骤记录，最新在前">
        {rows.map(e=><li key={e.id} className={'event '+(e.kind||'play')}>
          <small>#{e.id}　{e.hand?'第 '+e.hand+' 手':'入桌'}</small>
-         <div><strong>{e.actor} </strong>{e.action}</div>
+         <div><strong>{e.actor} </strong>{e.action.replace(/^全下(?=跟注 |至 )/,'梭哈')}</div>
          {e.result&&<p>{e.result}</p>}
        </li>)}
      </ol>
@@ -35,10 +35,10 @@ export function RoomPanels({events,scoreboard,historyFrom,loadOlder}:{
    </section>
  </aside>
 }
-export function QuickChat({busy,send,latest}:{busy:boolean;send:(index:number)=>void;latest?:Entry}){
+export function QuickChat({busy,send}:{busy:boolean;send:(index:number)=>void}){
  const [open,setOpen]=useState(false);
  return <section className="quick-chat"><div className="chat-top"><button aria-expanded={open} onClick={()=>setOpen(!open)}>快捷对话 {open?'−':'+'}</button>
- <span aria-live="polite">{latest&&<><b>{latest.actor}</b>　{latest.result}</>}</span></div>
+ </div>
  {open&&<div className="phrase-list">{phrases.map((phrase,i)=><button key={phrase} disabled={busy} onClick={()=>{send(i);setOpen(false)}}>{phrase}</button>)}</div>}</section>
 }
 
@@ -49,4 +49,13 @@ export function VoidNotice({room,notice}:{room:number;notice:{id:number;message:
  return <aside className="void-notice" role="alert"><strong>{notice.message}</strong>
    <button aria-label="关闭作废提示" onClick={()=>{sessionStorage.setItem(storageKey,String(notice.id));setClosed(true)}}>×</button>
  </aside>
+}
+
+export function SeatBubble({text,remaining}:{text:string;remaining:number}){
+ const [visible,setVisible]=useState(true);
+ useEffect(()=>{
+   const timer=setTimeout(()=>setVisible(false),Math.max(0,remaining));
+   return ()=>clearTimeout(timer);
+ },[remaining]);
+ return visible?<span className="seat-bubble" role="status">{text}</span>:null;
 }
