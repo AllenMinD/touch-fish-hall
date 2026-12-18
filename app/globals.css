@@ -31,3 +31,6 @@
 .seat-name{position:relative;min-width:0}
 .seat .seat-bubble{position:absolute;z-index:2;left:0;bottom:calc(100% + 6px);width:max-content;max-width:100%;pointer-events:none;padding:5px 9px;border:1px solid #86c396;background:#162b1b;color:#d6ffe0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .seat-bubble::after{content:'';position:absolute;left:12px;bottom:-5px;width:7px;height:7px;background:#162b1b;border-right:1px solid #86c396;border-bottom:1px solid #86c396;transform:rotate(45deg)}
+
+.win-reason{color:var(--accent);line-height:1.6;font-size:15px;overflow-wrap:anywhere}
+.actions>span{color:var(--muted);font-size:14px}
